@@ -8,7 +8,7 @@ public class Wordle {
 
     void main() {
 
-        String word = "punch";
+        String word = "pulse";
         String keyword = word.toUpperCase();
 
         for (int j = 1; j <= 6; j++) {
@@ -24,7 +24,7 @@ public class Wordle {
             IO.println();
             if (guess.equals(keyword)) {
                 IO.println("Gewonnen");
-                break;
+                return;
             }
         }
         IO.println("Verloren");
@@ -53,16 +53,46 @@ public class Wordle {
     }
 
     void coloredGuess (String guess, String keyword) {
-        for (int i = 0; i < 5; i++) {
-            if (guess.charAt(i) == keyword.charAt(i)) {
-                IO.print(GREEN_BG + guess.charAt(i) + RESET);
-            } else if (keyword.contains(String.valueOf(guess.charAt(i)))) {
-                IO.print(YELLOW_BG + guess.charAt(i) + RESET);
-            } else {
-                IO.print(GRAY_BG + guess.charAt(i) + RESET);
-            }
+        int []count = new int[26];
+        int [] color = new int[keyword.length()];       // 2=green, 1=yellow, 0=gray
 
+        for (int i = 0; i < keyword.length(); i++) {
+            count[keyword.charAt(i)- 'A']++;            // zählt die Häufigkeit der Buchstaben im Wort und speichert sie im zugehörigen Index
+        }
+        for (int i = 0; i< keyword.length(); i++) {     // grüne Felder deklarieren, count des Buchstaben abziehen
+            char g = guess.charAt(i);
+            if (g==keyword.charAt(i)) {
+                color [i] = 2;
+                count[g-'A']--;
+            }
+        }
+        for (int i = 0; i< keyword.length(); i++) {     /* gelbe Felder prüfen. Wenn an Position i bei color sowieso schon eine 2 steht, also
+                                                           das Feld grün ist, wird es geskippt. Falls nicht, schaut man ob der jeweilige Buchstabe im count Array
+                                                           noch verfügbar ist, falls ja wird es gelb, sonst nicht
+                                                        */
+            if (color[i] == 2) {
+                continue;
+            }
+            char g = guess.charAt(i);
+            int idx = g - 'A';
+
+            if (count[idx] > 0) {
+                color[i] = 1;
+                count[idx]--;
+            }
+        }
+
+
+        for (int i = 0; i < 5; i++) {
+            char g = guess.charAt(i);
+            if (color[i] == 2) {
+                IO.print(GREEN_BG + g + RESET);
+            } else if (color[i] == 1) {
+                IO.print(YELLOW_BG + g + RESET);
+            } else IO.print(GRAY_BG + g + RESET);
         }
     }
+
+
 }
 
