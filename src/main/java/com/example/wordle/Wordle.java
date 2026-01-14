@@ -10,7 +10,7 @@ public class Wordle {
 
         String word = Wordprovider.getRandomWord();
         String keyword = word.toUpperCase();
-        IO.println("DEBUG keyword: " + keyword);
+
 
 
         for (int j = 1; j <= 6; j++) {
@@ -30,6 +30,7 @@ public class Wordle {
             }
         }
         IO.println("Verloren");
+        IO.println("Das Wort war: " +keyword);
     }
 
 
