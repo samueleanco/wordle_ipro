@@ -8,8 +8,10 @@ public class Wordle {
 
     void main() {
 
-        String word = "pulse";
+        String word = Wordprovider.getRandomWord();
         String keyword = word.toUpperCase();
+        IO.println("DEBUG keyword: " + keyword);
+
 
         for (int j = 1; j <= 6; j++) {
             String guess = readGuess();
