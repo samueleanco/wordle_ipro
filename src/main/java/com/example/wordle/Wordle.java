@@ -10,14 +10,19 @@ public class Wordle {
 
         String word = Wordprovider.getRandomWord();
         String keyword = word.toUpperCase();
-
+        Dictionary words = new Dictionary();
 
 
         for (int j = 1; j <= 6; j++) {
             String guess = readGuess();
             if (!validGuess(guess)) {
-                IO.println("Ungültige Eingabe. Genau 5 Buchstaben von A-Z");
+                IO.println("Ungültige Eingabe. Genau 5 Buchstaben von A-Z.") ;
                 j--;         //falsche Eingabe wird nicht als Versuch gezählt also j--
+                continue;
+            }
+            if (!words.isValidWord(guess)){
+                IO.println("Nicht in Wortliste vorhanden");
+                j--;
                 continue;
             }
 
@@ -36,12 +41,10 @@ public class Wordle {
 
 
     boolean validGuess(String guess) {
-        if (guess == null) {
+        if (guess == null || guess.length() != 5) {
             return false;
         }
-        if (guess.length() != 5) {
-            return false;
-        }
+
         for (int i = 0; i < 5; i++) {
             char c = guess.charAt(i);
             if (c < 'A' || c > 'Z') {
@@ -77,8 +80,8 @@ public class Wordle {
                 continue;
             }
             char g = guess.charAt(i);
-            int idx = g - 'A';
-
+            int idx = g - 'A';                              // hier wird geprüft ob im count array an der jeweiligen position des buchstaben ein zahl grösser 0 steht
+                                                            //also ob noch ein Platz frei ist. bsp C -A gibt 2. wird geprüft ob an count [2] etwas grösser 0 steht, falls ja wird die farbe auf gelb gesetzt und count--
             if (count[idx] > 0) {
                 color[i] = 1;
                 count[idx]--;
