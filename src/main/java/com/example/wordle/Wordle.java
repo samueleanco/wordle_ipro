@@ -1,5 +1,8 @@
 package com.example.wordle;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Wordle {
     String GREEN_BG = "\u001B[42m";
     String YELLOW_BG = "\u001B[43m";
@@ -11,6 +14,7 @@ public class Wordle {
         String word = Wordprovider.getRandomWord();
         String keyword = word.toUpperCase();
         Dictionary words = new Dictionary();
+        Set<String> usedWords = new HashSet<>();
 
 
         for (int j = 1; j <= 6; j++) {
@@ -25,8 +29,14 @@ public class Wordle {
                 j--;
                 continue;
             }
+            if (usedWords.contains(guess)) {
+                IO.println("Wort schon benutzt. Neues Wort eingeben");
+                j--;
+                continue;
+            }
 
             coloredGuess(guess, keyword);
+            usedWords.add(guess);
 
             IO.println();
             if (guess.equals(keyword)) {
