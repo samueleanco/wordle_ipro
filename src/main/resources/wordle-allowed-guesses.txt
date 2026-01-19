@@ -10668,6 +10668,8 @@ light
 loose
 sober
 cover
+knife
+knive
 altar
 pinky
 racer
