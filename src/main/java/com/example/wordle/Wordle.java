@@ -35,7 +35,8 @@ public class Wordle {
                 continue;
             }
 
-            coloredGuess(guess, keyword);
+            int [] states = coloredGuess(guess, keyword);
+            printColoredGuess(guess, states);
             usedWords.add(guess);
 
             IO.println();
@@ -68,7 +69,7 @@ public class Wordle {
         return IO.readln("Guess the word: ").toUpperCase();
     }
 
-    void coloredGuess (String guess, String keyword) {
+    int [] coloredGuess (String guess, String keyword) {
         int []count = new int[26];
         int [] color = new int[keyword.length()];       // 2=green, 1=yellow, 0=gray
 
@@ -97,16 +98,25 @@ public class Wordle {
                 count[idx]--;
             }
         }
+        return color;
 
 
+    }
+
+
+    void printColoredGuess (String guess, int [] states) {
         for (int i = 0; i < 5; i++) {
             char g = guess.charAt(i);
-            if (color[i] == 2) {
+
+            if (states[i] == 2) {
                 IO.print(GREEN_BG + g + RESET);
-            } else if (color[i] == 1) {
+            } else if (states[i] == 1) {
                 IO.print(YELLOW_BG + g + RESET);
-            } else IO.print(GRAY_BG + g + RESET);
+            } else {
+                IO.print(GRAY_BG + g + RESET);
+            }
         }
+        IO.println();
     }
 
 

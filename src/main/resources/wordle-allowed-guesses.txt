@@ -4256,6 +4256,7 @@ hylic
 hymns
 hynde
 hyoid
+lemon
 hyped
 hypes
 hypha
@@ -7306,6 +7307,7 @@ ragas
 ragde
 raged
 ragee
+eagle
 rager
 rages
 ragga
@@ -10447,6 +10449,9 @@ yells
 yelms
 yelps
 yelts
+wheel
+teach
+elect
 yenta
 yente
 yerba
