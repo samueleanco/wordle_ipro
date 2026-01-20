@@ -12,7 +12,7 @@ public class Dictionary {
 
     Set<String> words = new HashSet<>();
     public Dictionary () {
-        InputStream in = Wordprovider.class.getClassLoader().getResourceAsStream("wordle-allowed-guesses.txt");
+        InputStream in = Wordprovider.class.getClassLoader().getResourceAsStream("allowedguesses");
         if (in == null) {                                                                                      // Java gib mir ein Byte Datenstrom zu ressources wordlist.txt die im Classpath liegt
             throw new RuntimeException("Wortliste nicht gefunden");
         }
