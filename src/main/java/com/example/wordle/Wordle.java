@@ -69,7 +69,7 @@ public class Wordle {
         return IO.readln("Guess the word: ").toUpperCase();
     }
 
-    int [] coloredGuess (String guess, String keyword) {
+   public static int [] coloredGuess (String guess, String keyword) {
         int []count = new int[26];
         int [] color = new int[keyword.length()];       // 2=green, 1=yellow, 0=gray
 
