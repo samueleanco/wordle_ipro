@@ -21,7 +21,7 @@ public class GUI_wordle extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/wordle/wordle_game_scene.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/wordle/start_screen.fxml"));
         Parent root = loader.load();
 
         Scene scene = new Scene(root, 800, 800);
