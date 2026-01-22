@@ -27,9 +27,7 @@ public class GUI_wordle extends Application {
         Scene scene = new Scene(root, 800, 800);
 
         primaryStage.setTitle("Wordle");
-        primaryStage.getIcons().add(
-                new Image(getClass().getResourceAsStream("/wordle_icon.png"))
-        );
+        primaryStage.getIcons().add(new Image(getClass().getResourceAsStream("/wordle_icon.png")));
 
         primaryStage.setScene(scene);
         primaryStage.show();

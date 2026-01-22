@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<StackPane fx:id="root"
-           xmlns="http://javafx.com/javafx"
-           xmlns:fx="http://javafx.com/fxml"
-           fx:controller="com.example.wordle.TimeAttackController">
+<StackPane fx:id="root" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.wordle.TimeAttackController">
 
     <VBox alignment="CENTER" spacing="20">
 
@@ -16,9 +15,17 @@
             <Label fx:id="scoreLabel" text="Score: 0" />
         </HBox>
 
-        <GridPane fx:id="grid" alignment="CENTER" hgap="10" vgap="10"/>
+        <GridPane fx:id="grid" alignment="CENTER" hgap="10" vgap="10" />
 
         <Label fx:id="message" />
+      <Button mnemonicParsing="false" text="Back to start" onAction="#backToStart">
+         <VBox.margin>
+            <Insets left="400.0" top="150.0" />
+         </VBox.margin>
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Button>
 
     </VBox>
 

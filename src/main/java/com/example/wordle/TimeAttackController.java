@@ -1,15 +1,21 @@
 package com.example.wordle;
 
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -19,6 +25,8 @@ public class TimeAttackController {
     @FXML private GridPane grid;
     @FXML private Label message;
     @FXML private Label timerLabel;
+    @FXML private Label scoreLabel;
+
 
 
     private final Label[][] cells = new Label[6][5];
@@ -27,9 +35,11 @@ public class TimeAttackController {
 
     private final Dictionary dictionary = new Dictionary();
     private final Set<String> usedWords = new HashSet<>();
-    private final String keyword = Wordprovider.getRandomWord().toUpperCase();
+    private final Set<String> usedKeywords = new HashSet<>();
+    private String keyword;
+    private int score;
     private boolean gameOver = false;
-    private static final int START_TIME = 10;
+    private static final int START_TIME = 30;
     private int timeLeft = START_TIME;
     private Timeline timeline;
 
@@ -43,6 +53,8 @@ public class TimeAttackController {
         root.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
         root.requestFocus();
         timerLabel.setText("Time: " + timeLeft);
+        pickNewKeyword();
+        usedKeywords.add(keyword);
         startTimer();
     }
 
@@ -123,13 +135,21 @@ public class TimeAttackController {
         usedWords.add(guess);
 
         if (guess.equals(keyword)) {
-            message.setText("GEWONNEN");
+            score++;
+            scoreLabel.setText("Score: " + score);
             gameOver = true;
-            return;
+            pauseThen(()-> {
+                gameOver=false;
+                startNewRound();
+            });
         }
         if (currentRow == 5) {
             message.setText("Verloren... das Wort war " + keyword);
             gameOver = true;
+            pauseThen(()-> {
+                gameOver=false;
+                startNewRound();
+            });
             return;
         }
 
@@ -167,7 +187,7 @@ public class TimeAttackController {
                     if (timeLeft <= 0) {
                         timeline.stop();
                         gameOver = true;
-                        message.setText("Zeit abgelaufen!");
+                        message.setText("Zeit abgelaufen! Das Wort war " + keyword);
                     }
                 })
         );
@@ -175,5 +195,62 @@ public class TimeAttackController {
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
     }
+
+    public void backToStart () throws IOException {
+        if (timeline != null) {
+            timeline.stop();
+        }
+
+        // 2) Startscreen laden
+        Parent startRoot = FXMLLoader.load(
+                getClass().getResource("/com/example/wordle/start_screen.fxml")
+        );
+
+        // 3) Scene wechseln
+        Stage stage = (Stage) root.getScene().getWindow();
+        stage.setScene(new Scene(startRoot, 800, 800));
+
+        // 4) Fokus setzen (optional, aber gut)
+        startRoot.requestFocus();
+    }
+
+    private void pickNewKeyword () {
+        String newWord;
+        do {
+            newWord = Wordprovider.getRandomWord().toUpperCase();
+        } while (usedKeywords.contains(newWord));
+
+        keyword = newWord;
+        usedKeywords.add(keyword);
+    }
+
+    public void startNewRound () {
+        clearGrid();
+        currentCol =0;
+        currentRow = 0;
+        usedWords.clear();
+        pickNewKeyword();
+        message.setText("");
+    }
+
+    public void clearGrid () {
+        for (int row = 0; row < 6; row++) {
+            for (int col = 0; col < 5; col++) {
+                Label cell = cells[row][col];
+                cell.setText("");
+                cell.setStyle(
+                        "-fx-border-color: black;" +
+                                "-fx-alignment: center;" +
+                                "-fx-font-size: 20;"
+                );
+            }
+        }
+    }
+    private void pauseThen(Runnable action) {
+        PauseTransition pause = new PauseTransition(Duration.seconds(0.8));
+        pause.setOnFinished(e -> action.run());
+        pause.play();
+    }
+
 
 }

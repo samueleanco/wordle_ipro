@@ -1,12 +1,17 @@
 package com.example.wordle;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -146,5 +151,21 @@ public class WordleController {
                             "-fx-font-weight: bold;"
             );
         }
+    }
+
+    @FXML
+    private void backToStart() throws IOException {
+
+        // 2) Startscreen laden
+        Parent startRoot = FXMLLoader.load(
+                getClass().getResource("/com/example/wordle/start_screen.fxml")
+        );
+
+        // 3) Scene wechseln
+        Stage stage = (Stage) root.getScene().getWindow();
+        stage.setScene(new Scene(startRoot, 800, 800));
+
+        // 4) Fokus setzen (optional, aber gut)
+        startRoot.requestFocus();
     }
 }
