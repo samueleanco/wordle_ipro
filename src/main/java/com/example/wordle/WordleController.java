@@ -1,5 +1,6 @@
 package com.example.wordle;
 
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -10,16 +11,24 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
 public class WordleController {
-
     @FXML private StackPane root;
     @FXML private GridPane grid;
     @FXML private Label message;
+
+    @FXML private StackPane overlay;
+    @FXML private Label overlayTitle;
+    @FXML private Label overlayTries;
+    @FXML private Label overlayScore;
+    @FXML private Label overlayWord;
+
+
 
     private final Label[][] cells = new Label[6][5];
     private int currentRow = 0;
@@ -27,14 +36,14 @@ public class WordleController {
 
     private final Dictionary dictionary = new Dictionary();
     private final Set<String> usedWords = new HashSet<>();
-    private final String keyword = Wordprovider.getRandomWord().toUpperCase();
+    private String keyword = Wordprovider.getRandomWord().toUpperCase();
     private boolean gameOver = false;
 
     @FXML
     public void initialize() {
         createGrid();
 
-        // Key-Handling hierhin verschoben:
+        // Key-Handling
         root.setFocusTraversable(true);
         root.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
         root.requestFocus();
@@ -117,13 +126,19 @@ public class WordleController {
         usedWords.add(guess);
 
         if (guess.equals(keyword)) {
-            message.setText("GEWONNEN");
-            gameOver = true;
+            int triesUsed = currentRow + 1;
+
+            pauseThen(() -> {
+                showOverlay("Gewonnen!", triesUsed, true);
+            });
             return;
         }
         if (currentRow == 5) {
-            message.setText("Verloren... das Wort war " + keyword);
-            gameOver = true;
+
+            pauseThen(() -> {
+                message.setText("Verloren... das Wort war " + keyword);
+                showOverlay("Verloren", 6, false);
+            });
             return;
         }
 
@@ -167,5 +182,57 @@ public class WordleController {
 
         // 4) Fokus setzen (optional, aber gut)
         startRoot.requestFocus();
+    }
+
+    private void showOverlay (String title, int triesUsed, boolean won) {
+        int scoreValue = won ? Math.max(0, (7 - triesUsed) * 100) : 0;
+        overlayTitle.setText(title);
+        overlayTries.setText("Versuche: " + triesUsed);
+        overlayScore.setText("Score: "+scoreValue);
+        overlayWord.setText("Das Wort war: " + keyword);
+        overlay.setVisible(true);
+        overlay.setManaged(true);
+        gameOver = true;
+    }
+    private void hideOverlay() {
+        overlay.setVisible(false);
+        overlay.setManaged(false);
+    }
+    private void pauseThen(Runnable action) {
+        PauseTransition pause = new PauseTransition(Duration.seconds(0.8));
+        pause.setOnFinished(e -> action.run());
+        pause.play();
+    }
+    @FXML
+    public void restartDaily() {
+        hideOverlay();
+        startNewRound();
+        gameOver = false;
+        root.requestFocus();
+    }
+    public void startNewRound () {
+        clearGrid();
+        currentCol =0;
+        currentRow = 0;
+        usedWords.clear();
+        pickNewKeyword();
+        message.setText("");
+    }
+    public void clearGrid () {
+        for (int row = 0; row < 6; row++) {
+            for (int col = 0; col < 5; col++) {
+                Label cell = cells[row][col];
+                cell.setText("");
+                cell.setStyle(
+                        "-fx-border-color: black;" +
+                                "-fx-alignment: center;" +
+                                "-fx-font-size: 20;"
+                );
+            }
+        }
+    }
+    private void pickNewKeyword () {
+       keyword= Wordprovider.getRandomWord().toUpperCase();
+//        IO.println(keyword);
     }
 }

@@ -26,7 +26,11 @@ public class TimeAttackController {
     @FXML private Label message;
     @FXML private Label timerLabel;
     @FXML private Label scoreLabel;
-
+    @FXML private StackPane overlay;
+    @FXML private Label overlayTitle;
+    @FXML private Label overlayTries;
+    @FXML private Label overlayScore;
+    @FXML private Label overlayWord;
 
 
     private final Label[][] cells = new Label[6][5];
@@ -37,9 +41,9 @@ public class TimeAttackController {
     private final Set<String> usedWords = new HashSet<>();
     private final Set<String> usedKeywords = new HashSet<>();
     private String keyword;
-    private int score;
+    private int points;
     private boolean gameOver = false;
-    private static final int START_TIME = 30;
+    private static final int START_TIME = 90;
     private int timeLeft = START_TIME;
     private Timeline timeline;
 
@@ -47,6 +51,7 @@ public class TimeAttackController {
     @FXML
     public void initialize() {
         createGrid();
+
 
         // Key-Handling hierhin verschoben:
         root.setFocusTraversable(true);
@@ -135,13 +140,15 @@ public class TimeAttackController {
         usedWords.add(guess);
 
         if (guess.equals(keyword)) {
-            score++;
-            scoreLabel.setText("Score: " + score);
+            points++;
+            scoreLabel.setText("Score: " + points);
+            addTime(20);
             gameOver = true;
             pauseThen(()-> {
                 gameOver=false;
                 startNewRound();
             });
+            return;
         }
         if (currentRow == 5) {
             message.setText("Verloren... das Wort war " + keyword);
@@ -179,6 +186,7 @@ public class TimeAttackController {
         }
     }
     private void startTimer() {
+        if (timeline != null) return;
         timeline = new Timeline(
                 new KeyFrame(Duration.seconds(1), e -> {
                     timeLeft--;
@@ -187,8 +195,12 @@ public class TimeAttackController {
                     if (timeLeft <= 0) {
                         timeline.stop();
                         gameOver = true;
-                        message.setText("Zeit abgelaufen! Das Wort war " + keyword);
+                        pauseThen(() -> {
+                            showTimeAttackOverlay(points,timeLeft);
+                        });
+                        return;
                     }
+
                 })
         );
 
@@ -222,6 +234,7 @@ public class TimeAttackController {
 
         keyword = newWord;
         usedKeywords.add(keyword);
+//        IO.println(keyword);
     }
 
     public void startNewRound () {
@@ -231,6 +244,8 @@ public class TimeAttackController {
         usedWords.clear();
         pickNewKeyword();
         message.setText("");
+        scoreLabel.setText("Score: " + points);
+        timerLabel.setText("Time: " + timeLeft);
     }
 
     public void clearGrid () {
@@ -251,6 +266,48 @@ public class TimeAttackController {
         pause.setOnFinished(e -> action.run());
         pause.play();
     }
+    private void addTime(int seconds) {
+        timeLeft = Math.min(timeLeft+ seconds,200);
+        timerLabel.setText("Time: " + timeLeft);
+    }
+    private void hideOverlay() {
+        overlay.setVisible(false);
+        overlay.setManaged(false);
+    }
+    public void restartTimeAttack() {
+        hideOverlay();
 
+        points = 0;
+        timeLeft = START_TIME;
+        scoreLabel.setText("Score: " + points);
+        timerLabel.setText("Time: " + timeLeft);
+
+
+        if (timeline != null) {
+            timeline.stop();
+            timeline = null;
+        }
+
+        gameOver = false;
+        startNewRound();
+        startTimer();
+        root.requestFocus();
+    }
+    private int calculateTimeAttackScore(int wordsSolved, int timeLeft) {
+        int score = (wordsSolved * 100) + (timeLeft * 2);
+        return Math.max(score, 0);
+    }
+    private void showTimeAttackOverlay(int wordsSolved, int timeLeft) {
+        int finalScore = calculateTimeAttackScore(wordsSolved, timeLeft);
+        overlayTitle.setText("Time Attack – Game Over");
+        overlayScore.setText("Score: " + finalScore);
+        overlayTries.setText(
+                "Wörter: " + wordsSolved + "   |   Zeit: " + timeLeft + "s"
+        );
+        overlayWord.setText("Das Wort war: " + keyword);
+        overlay.setVisible(true);
+        overlay.setManaged(true);
+        gameOver = true;
+    }
 
 }

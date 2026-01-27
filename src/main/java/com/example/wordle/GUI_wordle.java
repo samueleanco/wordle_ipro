@@ -24,7 +24,7 @@ public class GUI_wordle extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/wordle/start_screen.fxml"));
         Parent root = loader.load();
 
-        Scene scene = new Scene(root, 800, 800);
+        Scene scene = new Scene(root, 800, 700);
 
         primaryStage.setTitle("Wordle");
         primaryStage.getIcons().add(new Image(getClass().getResourceAsStream("/wordle_icon.png")));
