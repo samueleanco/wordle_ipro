@@ -51,3 +51,57 @@
     -fx-text-fill: #e53935;
     -fx-font-weight: 900;
 }
+/* Overlay Hintergrund */
+#overlayBg {
+    -fx-background-color: rgba(0, 0, 0, 0.55);
+}
+
+/* Overlay Card */
+#overlayCard {
+    -fx-background-color: white;
+    -fx-padding: 26;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0.25, 0, 8);
+}
+
+/* Titel – Basis */
+#overlayTitle {
+    -fx-font-size: 26px;
+    -fx-font-weight: 900;
+}
+
+
+/* Text */
+#overlayWord,
+#overlayTries {
+    -fx-font-size: 16px;
+    -fx-text-fill: #333;
+}
+
+/* Score */
+#overlayScore {
+    -fx-font-size: 18px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #444;
+}
+
+/* Buttons */
+#playAgainBtn,
+#backBtn {
+    -fx-min-width: 140;
+    -fx-min-height: 40;
+    -fx-background-radius: 10;
+    -fx-font-weight: 700;
+}
+
+#playAgainBtn {
+    -fx-background-color: #6aaa64;
+    -fx-text-fill: white;
+}
+
+#backBtn {
+    -fx-background-color: #e0e0e0;
+}
+
+#playAgainBtn:hover { -fx-opacity: 0.9; }
+#backBtn:hover { -fx-background-color: #d5d5d5; }

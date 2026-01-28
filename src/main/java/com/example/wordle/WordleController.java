@@ -151,6 +151,10 @@ public class WordleController {
 
             pauseThen(() -> {
                 showOverlay("Gewonnen!", triesUsed, true);
+                overlayTitle.getStyleClass().removeAll("loseTitle", "winTitle");
+                overlayTitle.getStyleClass().add("winTitle");
+                overlayTitle.setText("Gewonnen!");
+
             });
             return;
         }
@@ -159,6 +163,10 @@ public class WordleController {
             pauseThen(() -> {
                 message.setText("Verloren... das Wort war " + keyword);
                 showOverlay("Verloren", 6, false);
+                overlayTitle.getStyleClass().removeAll("loseTitle", "winTitle");
+                overlayTitle.getStyleClass().add("loseTitle");
+                overlayTitle.setText("Verloren");
+
             });
             return;
         }

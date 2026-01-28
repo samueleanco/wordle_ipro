@@ -42,20 +42,45 @@
     </BorderPane>
 
     <!-- Overlay -->
-    <StackPane fx:id="overlay" visible="false" managed="false" pickOnBounds="true">
+    <StackPane fx:id="overlay"
+               visible="false"
+               managed="false"
+               pickOnBounds="true">
+
+        <!-- dunkler Hintergrund -->
         <Region fx:id="overlayBg"/>
 
-        <VBox fx:id="overlayCard" alignment="CENTER" maxWidth="380" spacing="12">
-            <Label fx:id="overlayTitle" text="Game Over"/>
-            <Label fx:id="overlayWord" text="Das Wort war: XXXXX" wrapText="true" alignment="CENTER"/>
-            <Label fx:id="overlayTries" text="Versuche: 0/6"/>
-            <Label fx:id="overlayScore" text="Score: 0"/>
+        <!-- Card -->
+        <VBox fx:id="overlayCard"
+              alignment="CENTER"
+              maxWidth="380"
+              spacing="14">
 
-            <HBox alignment="CENTER" spacing="12">
-                <Button onAction="#restartTimeAttack" prefWidth="140" text="Play again"/>
-                <Button onAction="#backToStart" prefWidth="140" text="Back to Start"/>
+            <Label fx:id="overlayTitle"
+                   text="Game Over"/>
+
+            <Label fx:id="overlayWord"
+                   text="Das Wort war: XXXXX"
+                   wrapText="true"
+                   alignment="CENTER"/>
+
+            <Label fx:id="overlayTries"
+                   text="Versuche: 0/6"/>
+
+            <Label fx:id="overlayScore"
+                   text="Score: 0"/>
+
+            <HBox alignment="CENTER" spacing="14">
+                <Button fx:id="playAgainBtn"
+                        onAction="#restartTimeAttack"
+                        text="Play again"/>
+
+                <Button fx:id="backBtn"
+                        onAction="#backToStart"
+                        text="Back to Start"/>
             </HBox>
         </VBox>
     </StackPane>
+
 
 </StackPane>

@@ -218,7 +218,7 @@ public class TimeAttackController {
 
             // panic nur bei wenig Zeit
             timerLabel.getStyleClass().remove("panic");
-            if (timeLeft <= 85) {
+            if (timeLeft <= 20) {
                 timerLabel.getStyleClass().add("panic");
             }
 
