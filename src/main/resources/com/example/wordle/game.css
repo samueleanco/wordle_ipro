@@ -1,0 +1,73 @@
+/* Hintergrund wie beim Startscreen */
+#bg {
+    -fx-background-color: linear-gradient(to bottom, #f6f7fb, #e9ecf5);
+}
+
+/* Rahmen für das gesamte Spiel */
+#layout {
+    -fx-padding: 18;
+}
+
+/* Topbar */
+#topBar {
+    -fx-background-color: rgba(255,255,255,0.85);
+    -fx-background-radius: 14;
+    -fx-padding: 10 12 10 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 14, 0.2, 0, 4);
+}
+
+/* Titel links */
+#titleLabel {
+    -fx-font-size: 18px;
+    -fx-font-weight: 800;
+}
+
+/* Back Button oben */
+#backBtn {
+    -fx-background-radius: 10;
+    -fx-font-weight: 700;
+    -fx-padding: 8 14 8 14;
+}
+
+/* Card um Grid + Keyboard */
+#card {
+    -fx-background-color: white;
+    -fx-padding: 22;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.14), 18, 0.2, 0, 6);
+}
+
+/* Message */
+#message {
+    -fx-font-size: 14px;
+    -fx-text-fill: #444;
+    -fx-padding: 6 0 2 0;
+}
+
+/* Keyboard-Keys (deine Labels im GridPane) */
+.label {
+    -fx-font-weight: 700;
+}
+
+/* Overlay */
+#overlayBg {
+    -fx-background-color: rgba(0,0,0,0.55);
+}
+
+#overlayCard {
+    -fx-background-color: white;
+    -fx-padding: 22;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 18, 0.2, 0, 6);
+}
+
+/* Overlay Titel */
+#overlayTitle {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+}
+
+/* Overlay Text */
+#overlayWord, #overlayTries, #overlayScore {
+    -fx-font-size: 16px;
+}

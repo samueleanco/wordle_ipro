@@ -5,74 +5,57 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<StackPane fx:id="root" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.wordle.TimeAttackController">
+<StackPane fx:id="root"
+           xmlns="http://javafx.com/javafx/17.0.12"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.example.wordle.TimeAttackController"
+           stylesheets="@timeattack.css">
 
-    <VBox alignment="CENTER" spacing="20">
+    <!-- Hintergrund -->
+    <Region fx:id="bg"/>
 
-        <!-- Header: Timer links, Score rechts -->
-        <HBox alignment="CENTER" spacing="30">
-            <Label fx:id="timerLabel" text="Time: 90" />
-            <Label fx:id="scoreLabel" text="Score: 0" />
-        </HBox>
+    <BorderPane fx:id="layout" maxWidth="860" maxHeight="720">
 
-        <GridPane fx:id="grid" alignment="CENTER" hgap="10" vgap="10" />
+        <!-- TopBar: Time links, Titel in der Mitte, Score rechts -->
+        <top>
+            <HBox fx:id="topBar" alignment="CENTER" spacing="12">
+                <Label fx:id="timerLabel" text="Time: 90"/>
 
-        <Label fx:id="message" />
-      <Button mnemonicParsing="false" text="Back to start" onAction="#backToStart">
-         <VBox.margin>
-            <Insets left="400.0" top="150.0" />
-         </VBox.margin>
-         <font>
-            <Font size="18.0" />
-         </font>
-      </Button>
+                <Region HBox.hgrow="ALWAYS"/>
 
-    </VBox>
-    <!-- LAYER 2: Overlay (standardmäßig unsichtbar) -->
-    <StackPane fx:id="overlay"
-               visible="false"
-               managed="false"
-               pickOnBounds="true">
+                <Label fx:id="modeLabel" text="TIME ATTACK"/>
 
-        <!-- dunkler Hintergrund -->
-        <Region style="-fx-background-color: rgba(0,0,0,0.55);" />
+                <Region HBox.hgrow="ALWAYS"/>
 
-        <!-- Card in der Mitte -->
-        <VBox alignment="CENTER"
-              spacing="12"
-              maxWidth="360"
-              style="-fx-background-color: white; -fx-padding: 22; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 18, 0.2, 0, 6);">
+                <Label fx:id="scoreLabel" text="Score: 0"/>
+            </HBox>
+        </top>
 
-            <Label fx:id="overlayTitle" text="Game Over">
-                <font><Font size="24.0" /></font>
-            </Label>
-            <Label fx:id="overlayWord"
-                   text="Das Wort war: XXXXX"
-                   wrapText="true"
-                   alignment="CENTER">
-                <font>
-                    <Font size="16.0" />
-                </font>
-            </Label>
-            <Label fx:id="overlayTries" text="Versuche: 0/6">
-                <font><Font size="16.0" /></font>
-            </Label>
+        <center>
+            <VBox fx:id="card" alignment="CENTER" spacing="16">
+                <GridPane fx:id="grid" alignment="CENTER" hgap="10" vgap="10"/>
+                <Label fx:id="message" text="" wrapText="true"/>
+                <GridPane fx:id="keyboardGrid" alignment="CENTER" hgap="6" vgap="6"/>
+                <Button fx:id="backBtn" text="Back to Start" onAction="#backToStart"/>
+            </VBox>
+        </center>
+    </BorderPane>
 
-            <Label fx:id="overlayScore" text="Score: 0">
-                <font><Font size="18.0" /></font>
-            </Label>
+    <!-- Overlay -->
+    <StackPane fx:id="overlay" visible="false" managed="false" pickOnBounds="true">
+        <Region fx:id="overlayBg"/>
+
+        <VBox fx:id="overlayCard" alignment="CENTER" maxWidth="380" spacing="12">
+            <Label fx:id="overlayTitle" text="Game Over"/>
+            <Label fx:id="overlayWord" text="Das Wort war: XXXXX" wrapText="true" alignment="CENTER"/>
+            <Label fx:id="overlayTries" text="Versuche: 0/6"/>
+            <Label fx:id="overlayScore" text="Score: 0"/>
 
             <HBox alignment="CENTER" spacing="12">
-                <Button text="Play again"
-                        onAction="#restartTimeAttack"
-                        prefWidth="140" />
-
-                <Button text="Back to Start"
-                        onAction="#backToStart"
-                        prefWidth="140" />
+                <Button onAction="#restartTimeAttack" prefWidth="140" text="Play again"/>
+                <Button onAction="#backToStart" prefWidth="140" text="Back to Start"/>
             </HBox>
         </VBox>
     </StackPane>
-
 
 </StackPane>

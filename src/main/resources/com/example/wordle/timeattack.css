@@ -1,0 +1,53 @@
+#bg {
+    -fx-background-color: linear-gradient(to bottom, #f6f7fb, #e9ecf5);
+}
+
+#layout {
+    -fx-padding: 18;
+}
+
+#topBar {
+    -fx-background-color: rgba(255,255,255,0.85);
+    -fx-background-radius: 14;
+    -fx-padding: 10 12 10 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 14, 0.2, 0, 4);
+}
+
+#modeLabel {
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #e53935;
+}
+
+#timerLabel, #scoreLabel {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #333; /* NICHT rot standard */
+}
+
+
+#card {
+    -fx-background-color: white;
+    -fx-padding: 22;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.14), 18, 0.2, 0, 6);
+}
+
+#backBtn {
+    -fx-background-radius: 10;
+    -fx-font-weight: 700;
+    -fx-padding: 8 14 8 14;
+}
+
+#overlayBg { -fx-background-color: rgba(0,0,0,0.55); }
+
+#overlayCard {
+    -fx-background-color: white;
+    -fx-padding: 22;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 18, 0.2, 0, 6);
+}
+#timerLabel.panic {
+    -fx-text-fill: #e53935;
+    -fx-font-weight: 900;
+}

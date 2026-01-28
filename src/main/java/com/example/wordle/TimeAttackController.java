@@ -5,6 +5,7 @@ import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -16,7 +17,9 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class TimeAttackController {
@@ -31,6 +34,14 @@ public class TimeAttackController {
     @FXML private Label overlayTries;
     @FXML private Label overlayScore;
     @FXML private Label overlayWord;
+    @FXML private GridPane keyboardGrid;
+    private static final String KEY_STYLE_NEUTRAL =
+            "-fx-background-color: #d3d6da;" +
+                    "-fx-text-fill: black;" +
+                    "-fx-font-size: 16;" +
+                    "-fx-font-weight: bold;" +
+                    "-fx-background-radius: 6;" +
+                    "-fx-border-radius: 6;";
 
 
     private final Label[][] cells = new Label[6][5];
@@ -47,11 +58,14 @@ public class TimeAttackController {
     private int timeLeft = START_TIME;
     private Timeline timeline;
 
+    private final Map<Character, Label> keyboardKeys = new HashMap<>();
+    // 0=UNKNOWN, 1=GRAY, 2=YELLOW, 3=GREEN
+    private final Map<Character, Integer> keyboardState = new HashMap<>();
 
     @FXML
     public void initialize() {
         createGrid();
-
+        createKeyboardGrid();
 
         // Key-Handling hierhin verschoben:
         root.setFocusTraversable(true);
@@ -61,6 +75,10 @@ public class TimeAttackController {
         pickNewKeyword();
         usedKeywords.add(keyword);
         startTimer();
+
+
+
+
     }
 
     private void createGrid() {
@@ -138,6 +156,9 @@ public class TimeAttackController {
         int[] states = Wordle.coloredGuess(guess, keyword);
         applyColors(currentRow, states);
         usedWords.add(guess);
+        for (int col = 0; col < 5; col++) {
+            updateKeyboardKey(guess.charAt(col), states[col]);
+        }
 
         if (guess.equals(keyword)) {
             points++;
@@ -187,42 +208,58 @@ public class TimeAttackController {
     }
     private void startTimer() {
         if (timeline != null) return;
-        timeline = new Timeline(
-                new KeyFrame(Duration.seconds(1), e -> {
-                    timeLeft--;
-                    timerLabel.setText("Time: " + timeLeft);
 
-                    if (timeLeft <= 0) {
-                        timeline.stop();
-                        gameOver = true;
-                        pauseThen(() -> {
-                            showTimeAttackOverlay(points,timeLeft);
-                        });
-                        return;
-                    }
+        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
 
-                })
-        );
+            timeLeft--;
+            if (timeLeft < 0) timeLeft = 0;
+
+            timerLabel.setText("Time: " + timeLeft);
+
+            // panic nur bei wenig Zeit
+            timerLabel.getStyleClass().remove("panic");
+            if (timeLeft <= 85) {
+                timerLabel.getStyleClass().add("panic");
+            }
+
+
+
+            if (timeLeft <= 0) {
+                timeline.stop();
+                gameOver = true;
+                pauseThen(() -> showTimeAttackOverlay(points, timeLeft));
+            }
+        }));
 
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
     }
+
 
     public void backToStart () throws IOException {
         if (timeline != null) {
             timeline.stop();
         }
 
-        // 2) Startscreen laden
+        Stage stage = (Stage) root.getScene().getWindow();
+
+        // 2) Status merken
+        boolean wasFullScreen = stage.isFullScreen();
+        boolean wasMaximized  = stage.isMaximized();
+
+        // 3) Startscreen laden
         Parent startRoot = FXMLLoader.load(
                 getClass().getResource("/com/example/wordle/start_screen.fxml")
         );
 
-        // 3) Scene wechseln
-        Stage stage = (Stage) root.getScene().getWindow();
-        stage.setScene(new Scene(startRoot, 800, 800));
+        // 4) Scene wechseln OHNE feste Größe
+        stage.setScene(new Scene(startRoot));
 
-        // 4) Fokus setzen (optional, aber gut)
+        // 5) Status wiederherstellen
+        stage.setMaximized(wasMaximized);
+        stage.setFullScreen(wasFullScreen);
+
+        // 6) Fokus setzen
         startRoot.requestFocus();
     }
 
@@ -246,6 +283,7 @@ public class TimeAttackController {
         message.setText("");
         scoreLabel.setText("Score: " + points);
         timerLabel.setText("Time: " + timeLeft);
+        resetKeyboard();
     }
 
     public void clearGrid () {
@@ -309,5 +347,91 @@ public class TimeAttackController {
         overlay.setManaged(true);
         gameOver = true;
     }
+    private void createKeyboardGrid(){
+        keyboardKeys.clear();
+        keyboardState.clear();
 
+        keyboardGrid.getChildren().clear();
+        keyboardGrid.setHgap(6);
+        keyboardGrid.setVgap(6);
+        keyboardGrid.setAlignment(Pos.CENTER);
+
+
+        String[] row1 = {"Q","W","E","R","T","Z","U","I","O","P"};
+        String[] row2 = {"A","S","D","F","G","H","J","K","L"};
+        String[] row3 = {"Y","X","C","V","B","N","M"};
+
+        int cellSize = 36;
+
+        // Reihe 1: Start bei col=0
+        addKeyboardRow(row1, 0, 0, cellSize);
+
+        // Reihe 2: eingerückt (Start col=1)
+        addKeyboardRow(row2, 1, 1, cellSize);
+
+        // Reihe 3: stärker eingerückt (Start col=2)
+        addKeyboardRow(row3, 2, 2, cellSize);
+
+    }
+    private void addKeyboardRow(String[] letters, int rowIndex, int colStart, int cellSize) {
+        for (int i = 0; i < letters.length; i++) {
+            Label key = new Label(letters[i]);
+            key.setMinSize(cellSize, cellSize);
+            key.setPrefSize(cellSize, cellSize);
+            key.setMaxSize(cellSize, cellSize);
+            key.setAlignment(Pos.CENTER);
+
+            // neutraler Stil (noch keine states)
+            key.setStyle(
+                    "-fx-background-color: #d3d6da;" +
+                            "-fx-text-fill: black;" +
+                            "-fx-font-size: 16;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-background-radius: 6;" +
+                            "-fx-border-radius: 6;"
+            );
+            char c = letters[i].charAt(0);
+            keyboardKeys.put(c,key);
+            keyboardState.put(c, 0);
+            keyboardGrid.add(key, colStart + i*2, rowIndex,2,1);
+        }
+    }
+    private void updateKeyboardKey(char letter, int guessState) {
+        letter = Character.toUpperCase(letter);
+
+        Label key = keyboardKeys.get(letter);
+        if (key == null) return;
+
+        // coloredGuess: 0=grau, 1=gelb, 2=grün
+        int newRank = (guessState == 2) ? 3 : (guessState == 1) ? 2 : 1;
+        int oldRank = keyboardState.getOrDefault(letter, 0);
+
+        // Wichtig: niemals downgraden
+        if (newRank <= oldRank) return;
+
+        keyboardState.put(letter, newRank);
+
+        String bg = (newRank == 3) ? "#6aaa64"
+                : (newRank == 2) ? "#c9b458"
+                : "#787c7e";
+
+        key.setStyle(
+                "-fx-background-color: " + bg + ";" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 16;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-border-radius: 6;"
+        );
+    }
+
+    private void resetKeyboard() {
+        for (Map.Entry<Character, Label> entry : keyboardKeys.entrySet()) {
+            char c = entry.getKey();
+            Label key = entry.getValue();
+
+            keyboardState.put(c, 0);      // UNKNOWN
+            key.setStyle(KEY_STYLE_NEUTRAL);
+        }
+    }
 }

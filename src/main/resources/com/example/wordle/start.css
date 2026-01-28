@@ -1,0 +1,51 @@
+/* Hintergrund */
+#bg {
+    -fx-background-color: linear-gradient(to bottom, #f6f7fb, #e9ecf5);
+}
+
+/* Card */
+#card {
+    -fx-background-color: white;
+    -fx-padding: 28;
+    -fx-background-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 18, 0.2, 0, 6);
+}
+
+/* Titel */
+#title {
+    -fx-font-size: 26px;
+    -fx-font-weight: 800;
+}
+
+/* Untertitel */
+#subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #555;
+}
+
+/* Buttons */
+.button {
+    -fx-min-width: 200;
+    -fx-min-height: 44;
+    -fx-background-radius: 10;
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+}
+
+/* Primär */
+#dailyBtn {
+    -fx-background-color: #6aaa64;
+    -fx-text-fill: white;
+}
+
+/* Sekundär */
+#timeBtn {
+    -fx-background-color: #4f7ad9;
+    -fx-text-fill: white;
+}
+
+/* Hover */
+#dailyBtn:hover,
+#timeBtn:hover {
+    -fx-opacity: 0.92;
+}
