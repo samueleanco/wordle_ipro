@@ -24,17 +24,28 @@ import java.util.Set;
 
 public class TimeAttackController {
 
-    @FXML private StackPane root;
-    @FXML private GridPane grid;
-    @FXML private Label message;
-    @FXML private Label timerLabel;
-    @FXML private Label scoreLabel;
-    @FXML private StackPane overlay;
-    @FXML private Label overlayTitle;
-    @FXML private Label overlayTries;
-    @FXML private Label overlayScore;
-    @FXML private Label overlayWord;
-    @FXML private GridPane keyboardGrid;
+    @FXML
+    private StackPane root;
+    @FXML
+    private GridPane grid;
+    @FXML
+    private Label message;
+    @FXML
+    private Label timerLabel;
+    @FXML
+    private Label scoreLabel;
+    @FXML
+    private StackPane overlay;
+    @FXML
+    private Label overlayTitle;
+    @FXML
+    private Label overlayTries;
+    @FXML
+    private Label overlayScore;
+    @FXML
+    private Label overlayWord;
+    @FXML
+    private GridPane keyboardGrid;
     private static final String KEY_STYLE_NEUTRAL =
             "-fx-background-color: #d3d6da;" +
                     "-fx-text-fill: black;" +
@@ -57,6 +68,9 @@ public class TimeAttackController {
     private static final int START_TIME = 90;
     private int timeLeft = START_TIME;
     private Timeline timeline;
+    private Timeline blinkTimeline;
+    private boolean blinkVisible = true;
+
 
     private final Map<Character, Label> keyboardKeys = new HashMap<>();
     // 0=UNKNOWN, 1=GRAY, 2=YELLOW, 3=GREEN
@@ -75,8 +89,6 @@ public class TimeAttackController {
         pickNewKeyword();
         usedKeywords.add(keyword);
         startTimer();
-
-
 
 
     }
@@ -165,8 +177,8 @@ public class TimeAttackController {
             scoreLabel.setText("Score: " + points);
             addTime(20);
             gameOver = true;
-            pauseThen(()-> {
-                gameOver=false;
+            pauseThen(() -> {
+                gameOver = false;
                 startNewRound();
             });
             return;
@@ -174,8 +186,8 @@ public class TimeAttackController {
         if (currentRow == 5) {
             message.setText("Verloren... das Wort war " + keyword);
             gameOver = true;
-            pauseThen(()-> {
-                gameOver=false;
+            pauseThen(() -> {
+                gameOver = false;
                 startNewRound();
             });
             return;
@@ -206,6 +218,7 @@ public class TimeAttackController {
             );
         }
     }
+
     private void startTimer() {
         if (timeline != null) return;
 
@@ -215,12 +228,19 @@ public class TimeAttackController {
             if (timeLeft < 0) timeLeft = 0;
 
             timerLabel.setText("Time: " + timeLeft);
+            timerLabel.getStyleClass().removeAll("panic"); // entfernt ALLE Vorkommen
 
-            // panic nur bei wenig Zeit
-            timerLabel.getStyleClass().remove("panic");
-            if (timeLeft <= 20) {
+            if (timeLeft <= 10) {
                 timerLabel.getStyleClass().add("panic");
+                startBlinking();
+            } else if (timeLeft <= 20) {
+                timerLabel.getStyleClass().add("panic");
+                stopBlinking();
+            } else {
+                stopBlinking();
             }
+
+
 
 
 
@@ -236,16 +256,17 @@ public class TimeAttackController {
     }
 
 
-    public void backToStart () throws IOException {
+    public void backToStart() throws IOException {
         if (timeline != null) {
             timeline.stop();
         }
+        stopBlinking();
 
         Stage stage = (Stage) root.getScene().getWindow();
 
         // 2) Status merken
         boolean wasFullScreen = stage.isFullScreen();
-        boolean wasMaximized  = stage.isMaximized();
+        boolean wasMaximized = stage.isMaximized();
 
         // 3) Startscreen laden
         Parent startRoot = FXMLLoader.load(
@@ -263,7 +284,7 @@ public class TimeAttackController {
         startRoot.requestFocus();
     }
 
-    private void pickNewKeyword () {
+    private void pickNewKeyword() {
         String newWord;
         do {
             newWord = Wordprovider.getRandomWord().toUpperCase();
@@ -274,9 +295,9 @@ public class TimeAttackController {
 //        IO.println(keyword);
     }
 
-    public void startNewRound () {
+    public void startNewRound() {
         clearGrid();
-        currentCol =0;
+        currentCol = 0;
         currentRow = 0;
         usedWords.clear();
         pickNewKeyword();
@@ -286,7 +307,7 @@ public class TimeAttackController {
         resetKeyboard();
     }
 
-    public void clearGrid () {
+    public void clearGrid() {
         for (int row = 0; row < 6; row++) {
             for (int col = 0; col < 5; col++) {
                 Label cell = cells[row][col];
@@ -299,26 +320,34 @@ public class TimeAttackController {
             }
         }
     }
+
     private void pauseThen(Runnable action) {
         PauseTransition pause = new PauseTransition(Duration.seconds(0.8));
         pause.setOnFinished(e -> action.run());
         pause.play();
     }
+
     private void addTime(int seconds) {
-        timeLeft = Math.min(timeLeft+ seconds,200);
+        timeLeft = Math.min(timeLeft + seconds, 200);
         timerLabel.setText("Time: " + timeLeft);
     }
+
     private void hideOverlay() {
         overlay.setVisible(false);
         overlay.setManaged(false);
     }
+
     public void restartTimeAttack() {
         hideOverlay();
+
 
         points = 0;
         timeLeft = START_TIME;
         scoreLabel.setText("Score: " + points);
         timerLabel.setText("Time: " + timeLeft);
+        timerLabel.getStyleClass().remove("panic"); // rot weg
+        stopBlinking();
+
 
 
         if (timeline != null) {
@@ -331,10 +360,11 @@ public class TimeAttackController {
         startTimer();
         root.requestFocus();
     }
-    private int calculateTimeAttackScore(int wordsSolved, int timeLeft) {
-        int score = (wordsSolved * 100) + (timeLeft * 2);
-        return Math.max(score, 0);
+
+    int calculateTimeAttackScore(int wordsSolved, int timeLeft) {
+        return Math.max((wordsSolved * 100) + (timeLeft * 2), 0);
     }
+
     private void showTimeAttackOverlay(int wordsSolved, int timeLeft) {
         int finalScore = calculateTimeAttackScore(wordsSolved, timeLeft);
         overlayTitle.setText("Time Attack – Game Over");
@@ -346,8 +376,12 @@ public class TimeAttackController {
         overlay.setVisible(true);
         overlay.setManaged(true);
         gameOver = true;
+        stopBlinking();
+
+
     }
-    private void createKeyboardGrid(){
+
+    private void createKeyboardGrid() {
         keyboardKeys.clear();
         keyboardState.clear();
 
@@ -357,9 +391,9 @@ public class TimeAttackController {
         keyboardGrid.setAlignment(Pos.CENTER);
 
 
-        String[] row1 = {"Q","W","E","R","T","Z","U","I","O","P"};
-        String[] row2 = {"A","S","D","F","G","H","J","K","L"};
-        String[] row3 = {"Y","X","C","V","B","N","M"};
+        String[] row1 = {"Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P"};
+        String[] row2 = {"A", "S", "D", "F", "G", "H", "J", "K", "L"};
+        String[] row3 = {"Y", "X", "C", "V", "B", "N", "M"};
 
         int cellSize = 36;
 
@@ -373,6 +407,7 @@ public class TimeAttackController {
         addKeyboardRow(row3, 2, 2, cellSize);
 
     }
+
     private void addKeyboardRow(String[] letters, int rowIndex, int colStart, int cellSize) {
         for (int i = 0; i < letters.length; i++) {
             Label key = new Label(letters[i]);
@@ -391,11 +426,12 @@ public class TimeAttackController {
                             "-fx-border-radius: 6;"
             );
             char c = letters[i].charAt(0);
-            keyboardKeys.put(c,key);
+            keyboardKeys.put(c, key);
             keyboardState.put(c, 0);
-            keyboardGrid.add(key, colStart + i*2, rowIndex,2,1);
+            keyboardGrid.add(key, colStart + i * 2, rowIndex, 2, 1);
         }
     }
+
     private void updateKeyboardKey(char letter, int guessState) {
         letter = Character.toUpperCase(letter);
 
@@ -434,4 +470,26 @@ public class TimeAttackController {
             key.setStyle(KEY_STYLE_NEUTRAL);
         }
     }
+
+    private void startBlinking() {
+        if (blinkTimeline != null) return;
+        blinkTimeline = new Timeline(
+                new KeyFrame(Duration.millis(500), e -> {
+                    blinkVisible = !blinkVisible;
+                    timerLabel.setVisible(blinkVisible);
+                })
+        );
+        blinkTimeline.setCycleCount(Timeline.INDEFINITE);
+        blinkTimeline.play();
+    }
+    private void stopBlinking() {
+        if (blinkTimeline != null) {
+            blinkTimeline.stop();
+            blinkTimeline = null;
+        }
+        blinkVisible = true;
+        timerLabel.setVisible(true);
+    }
+
+
 }
