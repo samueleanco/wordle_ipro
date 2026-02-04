@@ -1,360 +1,79 @@
 package com.example.wordle;
 
-import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
-public class WordleController {
-    @FXML private StackPane root;
-    @FXML private GridPane grid;
-    @FXML private Label message;
-    @FXML private GridPane keyboardGrid;
+/** Daily-Wordle Controller: zeigt Overlay bei Win/Lose und erlaubt Restart/Back. */
+
+
+public class WordleController extends BaseWordleController {
 
     @FXML private StackPane overlay;
     @FXML private Label overlayTitle;
+    @FXML private Label overlayWord;
     @FXML private Label overlayTries;
     @FXML private Label overlayScore;
-    @FXML private Label overlayWord;
-    private static final String KEY_STYLE_NEUTRAL =
-            "-fx-background-color: #d3d6da;" +
-                    "-fx-text-fill: black;" +
-                    "-fx-font-size: 16;" +
-                    "-fx-font-weight: bold;" +
-                    "-fx-background-radius: 6;" +
-                    "-fx-border-radius: 6;";
 
-
-
-    private final Label[][] cells = new Label[6][5];
-    private int currentRow = 0;
-    private int currentCol = 0;
-
-    private final Dictionary dictionary = new Dictionary();
-    private final Set<String> usedWords = new HashSet<>();
-    private String keyword = Wordprovider.getRandomWord().toUpperCase();
-    private boolean gameOver = false;
-    private final Map<Character, Label> keyboardKeys = new HashMap<>();
-    // 0=UNKNOWN, 1=GRAY, 2=YELLOW, 3=GREEN
-    private final Map<Character, Integer> keyboardState = new HashMap<>();
-
-
+    /** JavaFX initialize: initialisiert Base-UI, wählt Wort und versteckt Overlay. */
     @FXML
     public void initialize() {
-        createGrid();
-        createKeyboardGrid();
-
-        // Key-Handling
-        root.setFocusTraversable(true);
-        root.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
-        root.requestFocus();
+        initBase();
+        pickNewKeyword();
+        hideOverlay();
     }
 
-    private void createGrid() {
-        grid.getChildren().clear();
-        grid.setHgap(10);
-        grid.setVgap(10);
-
-        for (int row = 0; row < 6; row++) {
-            for (int col = 0; col < 5; col++) {
-                Label cell = new Label();
-                cell.setMinSize(50, 50);
-                cell.setPrefSize(50, 50);
-                cell.setMaxSize(50, 50);
-                cell.setStyle("-fx-border-color: black; -fx-alignment: center; -fx-font-size: 20;");
-                cells[row][col] = cell;
-                grid.add(cell, col, row);
-            }
-        }
+    @Override
+    protected void pickNewKeyword() {
+        keyword = Wordprovider.getRandomWord();  // ist bei dir schon uppercase
     }
 
-    private void handleKeyPressed(KeyEvent e) {
-        if (gameOver) return;
-
-        KeyCode code = e.getCode();
-        if (code == KeyCode.BACK_SPACE) {
-            handleBackspace();
-            e.consume();
-            return;
-        }
-        if (code == KeyCode.ENTER) {
-            handleEnter();
-            e.consume();
-            return;
-        }
-
-        String text = e.getText();
-        if (text != null && text.length() == 1) {
-            char ch = Character.toUpperCase(text.charAt(0));
-            if (ch >= 'A' && ch <= 'Z') {
-                handleLetter(ch);
-                e.consume();
-            }
-        }
+    @Override
+    protected void onWin() {
+        int triesUsed = currentRow + 1;
+        showOverlay("Gewonnen!", triesUsed, true);
     }
 
-    private void handleLetter(char ch) {
-        if (currentRow >= 6) return;
-        if (currentCol >= 5) return;
-        cells[currentRow][currentCol].setText(String.valueOf(ch));
-        currentCol++;
+    @Override
+    protected void onLose() {
+        showOverlay("Verloren", 6, false);
     }
 
-    private void handleBackspace() {
-        if (currentCol <= 0) return;
-        currentCol--;
-        cells[currentRow][currentCol].setText("");
-    }
-
-    private void handleEnter() {
-        if (currentCol < 5) {
-            message.setText("Noch nicht 5 Buchstaben.");
-            return;
-        }
-
-        String guess = getGuessFromRow(currentRow);
-        if (!dictionary.isValidWord(guess)) {
-            message.setText("Nicht in Wortliste gefunden");
-            return;
-        }
-        if (usedWords.contains(guess)) {
-            message.setText("Bereits verwendet. Neues Wort eingeben");
-            return;
-        }
-
-        int[] states = Wordle.coloredGuess(guess, keyword);
-        applyColors(currentRow, states);
-        usedWords.add(guess);
-        for (int col = 0; col < 5; col++) {
-            updateKeyboardKey(guess.charAt(col), states[col]);
-        }
-
-
-        if (guess.equals(keyword)) {
-            int triesUsed = currentRow + 1;
-
-            pauseThen(() -> {
-                showOverlay("Gewonnen!", triesUsed, true);
-                overlayTitle.getStyleClass().removeAll("loseTitle", "winTitle");
-                overlayTitle.getStyleClass().add("winTitle");
-                overlayTitle.setText("Gewonnen!");
-
-            });
-            return;
-        }
-        if (currentRow == 5) {
-
-            pauseThen(() -> {
-                message.setText("Verloren... das Wort war " + keyword);
-                showOverlay("Verloren", 6, false);
-                overlayTitle.getStyleClass().removeAll("loseTitle", "winTitle");
-                overlayTitle.getStyleClass().add("loseTitle");
-                overlayTitle.setText("Verloren");
-
-            });
-            return;
-        }
-
-        currentRow++;
-        currentCol = 0;
-        message.setText("");
-    }
-
-    private String getGuessFromRow(int row) {
-        StringBuilder sb = new StringBuilder(5);
-        for (int col = 0; col < 5; col++) sb.append(cells[row][col].getText());
-        return sb.toString();
-    }
-
-    private void applyColors(int row, int[] states) {
-        for (int col = 0; col < 5; col++) {
-            Label cell = cells[row][col];
-            String bg = (states[col] == 2) ? "#6aaa64" : (states[col] == 1) ? "#c9b458" : "#787c7e";
-            cell.setStyle(
-                    "-fx-background-color: " + bg + ";" +
-                            "-fx-text-fill: white;" +
-                            "-fx-border-color: black;" +
-                            "-fx-alignment: center;" +
-                            "-fx-font-size: 20;" +
-                            "-fx-font-weight: bold;"
-            );
-        }
-    }
-
-    @FXML
-    private void backToStart() throws IOException {
-
-        Stage stage = (Stage) root.getScene().getWindow();
-
-        // 2) Status merken
-        boolean wasFullScreen = stage.isFullScreen();
-        boolean wasMaximized  = stage.isMaximized();
-
-        // 3) Startscreen laden
-        Parent startRoot = FXMLLoader.load(
-                getClass().getResource("/com/example/wordle/start_screen.fxml")
-        );
-
-        // 4) Scene wechseln OHNE feste Größe
-        stage.setScene(new Scene(startRoot));
-
-        // 5) Status wiederherstellen
-        stage.setMaximized(wasMaximized);
-        stage.setFullScreen(wasFullScreen);
-
-        // 6) Fokus setzen
-        startRoot.requestFocus();
-    }
-
-    private void showOverlay (String title, int triesUsed, boolean won) {
-        int scoreValue = won ? Math.max(0, (7 - triesUsed) * 100) : 0;
+    private void showOverlay(String title, int triesUsed, boolean won) {
         overlayTitle.setText(title);
-        overlayTries.setText("Versuche: " + triesUsed);
-        overlayScore.setText("Score: "+scoreValue);
         overlayWord.setText("Das Wort war: " + keyword);
+        overlayTries.setText("Versuche: " + triesUsed + "/6");
+
+        int score = won ? Math.max(0, (7 - triesUsed) * 100) : 0;
+        overlayScore.setText("Score: " + score);
+
         overlay.setVisible(true);
         overlay.setManaged(true);
-        gameOver = true;
     }
+
     private void hideOverlay() {
         overlay.setVisible(false);
         overlay.setManaged(false);
     }
-    private void pauseThen(Runnable action) {
-        PauseTransition pause = new PauseTransition(Duration.seconds(0.8));
-        pause.setOnFinished(e -> action.run());
-        pause.play();
-    }
+    /** FXML-Handler: startet ein neues Daily-Spiel (UI reset). */
     @FXML
     public void restartDaily() {
         hideOverlay();
-        startNewRound();
-        gameOver = false;
-        root.requestFocus();
-    }
-    public void startNewRound () {
-        clearGrid();
-        currentCol =0;
-        currentRow = 0;
-        usedWords.clear();
-        pickNewKeyword();
-        message.setText("");
-        resetKeyboard();
-    }
-    public void clearGrid () {
-        for (int row = 0; row < 6; row++) {
-            for (int col = 0; col < 5; col++) {
-                Label cell = cells[row][col];
-                cell.setText("");
-                cell.setStyle(
-                        "-fx-border-color: black;" +
-                                "-fx-alignment: center;" +
-                                "-fx-font-size: 20;"
-                );
-            }
-        }
-    }
-    private void pickNewKeyword () {
-       keyword= Wordprovider.getRandomWord().toUpperCase();
-//        IO.println(keyword);
+        startNewRoundBase(); // kommt aus Base
     }
 
-    private void createKeyboardGrid(){
-        keyboardKeys.clear();
-        keyboardState.clear();
-
-        keyboardGrid.getChildren().clear();
-        keyboardGrid.setHgap(6);
-        keyboardGrid.setVgap(6);
-        keyboardGrid.setAlignment(Pos.CENTER);
-
-        String[] row1 = {"Q","W","E","R","T","Z","U","I","O","P"};
-        String[] row2 = {"A","S","D","F","G","H","J","K","L"};
-        String[] row3 = {"Y","X","C","V","B","N","M"};
-
-        int cellSize = 36;
-
-        addKeyboardRow(row1, 0, 0, cellSize);
-        addKeyboardRow(row2, 1, 1, cellSize); // leicht eingerückt
-        addKeyboardRow(row3, 2, 2, cellSize); // stärker eingerückt
-
+    /** FXML-Handler: wechselt zurück zum Startscreen. */
+    @FXML
+    public void backToStart() throws IOException {
+        Parent root2 = FXMLLoader.load(getClass().getResource("/com/example/wordle/start_screen.fxml"));
+        Stage stage = (Stage) root.getScene().getWindow();
+        stage.setScene(new Scene(root2, 800, 800));
+        root2.requestFocus();
     }
-    private void addKeyboardRow(String[] letters, int rowIndex, int colStart, int cellSize) {
-        for (int i = 0; i < letters.length; i++) {
-            Label key = new Label(letters[i]);
-            key.setMinSize(cellSize, cellSize);
-            key.setPrefSize(cellSize, cellSize);
-            key.setMaxSize(cellSize, cellSize);
-            key.setAlignment(Pos.CENTER);
-
-            // neutraler Stil (noch keine states)
-            key.setStyle(
-                    "-fx-background-color: #d3d6da;" +
-                            "-fx-text-fill: black;" +
-                            "-fx-font-size: 16;" +
-                            "-fx-font-weight: bold;" +
-                            "-fx-background-radius: 6;" +
-                            "-fx-border-radius: 6;"
-            );
-            char c = letters[i].charAt(0);
-            keyboardKeys.put(c,key);
-            keyboardState.put(c, 0);
-            keyboardGrid.add(key, colStart + i*2, rowIndex,2,1);
-        }
-    }
-    private void updateKeyboardKey(char letter, int guessState) {
-        letter = Character.toUpperCase(letter);
-
-        Label key = keyboardKeys.get(letter);
-        if (key == null) return;
-
-        // coloredGuess: 0=grau, 1=gelb, 2=grün
-        int newRank = (guessState == 2) ? 3 : (guessState == 1) ? 2 : 1;
-        int oldRank = keyboardState.getOrDefault(letter, 0);
-
-        // Wichtig: niemals downgraden
-        if (newRank <= oldRank) return;
-
-        keyboardState.put(letter, newRank);
-
-        String bg = (newRank == 3) ? "#6aaa64"
-                : (newRank == 2) ? "#c9b458"
-                : "#787c7e";
-
-        key.setStyle(
-                "-fx-background-color: " + bg + ";" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 16;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-border-radius: 6;"
-        );
-    }
-
-    private void resetKeyboard() {
-        for (Map.Entry<Character, Label> entry : keyboardKeys.entrySet()) {
-            char c = entry.getKey();
-            Label key = entry.getValue();
-
-            keyboardState.put(c, 0);      // UNKNOWN
-            key.setStyle(KEY_STYLE_NEUTRAL);
-        }
-    }
-
 }
