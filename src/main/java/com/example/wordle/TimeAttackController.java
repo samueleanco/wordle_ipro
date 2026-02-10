@@ -37,6 +37,8 @@ public class TimeAttackController extends BaseWordleController {
     private Timeline timeline;
     private Timeline blinkTimeline;
     private boolean blinkVisible = true;
+    private final StatsRepo statsRepo = new StatsRepo();
+
 
 
     /** JavaFX initialize: initialisiert Base-UI, setzt Timer/Score und startet den Timer. */
@@ -135,8 +137,14 @@ public class TimeAttackController extends BaseWordleController {
 
     private void showTimeAttackOverlay(int wordsSolved, int timeLeft) {
         int finalScore = calculateTimeAttackScore(wordsSolved, timeLeft);
+        // 1) Speichern (einmal pro Game Over)
+        statsRepo.saveScore("TIMEATTACK", finalScore);
+
+        // 2) Highscore auslesen
+        int best = statsRepo.getBestScore("TIMEATTACK");
         overlayTitle.setText("Time Attack – Game Over");
-        overlayScore.setText("Score: " + finalScore);
+        overlayScore.setText("Score: " + finalScore + " (Best: " + best + ")");
+
         overlayTries.setText("Wörter: " + wordsSolved + "   |   Zeit: " + timeLeft + "s");
         overlayWord.setText("Das Wort war: " + keyword);
 

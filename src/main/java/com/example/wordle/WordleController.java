@@ -20,6 +20,8 @@ public class WordleController extends BaseWordleController {
     @FXML private Label overlayWord;
     @FXML private Label overlayTries;
     @FXML private Label overlayScore;
+    private final StatsRepo statsRepo = new StatsRepo();
+
 
     /** JavaFX initialize: initialisiert Base-UI, wählt Wort und versteckt Overlay. */
     @FXML
@@ -51,7 +53,13 @@ public class WordleController extends BaseWordleController {
         overlayTries.setText("Versuche: " + triesUsed + "/6");
 
         int score = won ? Math.max(0, (7 - triesUsed) * 100) : 0;
-        overlayScore.setText("Score: " + score);
+        // 1) Runde speichern
+        statsRepo.saveScore("DAILY_WORDLE", score);
+
+        // 2) Highscore für Daily Wordle auslesen
+        int best = statsRepo.getBestScore("DAILY_WORDLE");
+
+        overlayScore.setText("Score: " + score + " (Best: " + best + ")");
 
         overlay.setVisible(true);
         overlay.setManaged(true);
