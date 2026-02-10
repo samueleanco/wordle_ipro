@@ -1,70 +1,149 @@
-## Wordle
+# Wordle (JavaFX)
 
+A Wordle-inspired word guessing game implemented in **Java** with a **JavaFX graphical user interface**.
+
+Players try to guess a hidden **five-letter English word** while receiving classic Wordle-style feedback.  
+The game includes multiple modes and a **persistent highscore system stored in a SQLite database**.
+
+---
 
 ## Description
-This project is a Wordle-inspired word guessing game implemented in Java and played directly in the terminal.
 
-The player has six attempts to guess a randomly selected five-letter English word.
-After each guess, the game provides visual feedback using colored output:
+This project was developed as part of a **university learning project** to practice:
 
-🟩 Green: correct letter in the correct position
+- Java fundamentals
+- JavaFX GUI development
+- clean program structure
+- file handling (loading word lists)
+- persistence using a database (SQLite)
 
-🟨 Yellow: correct letter in the wrong position
+Each game selects solution words randomly from a word list, ensuring replayability.
 
-⬜ Gray: letter not contained in the word
-
-The solution word is chosen randomly from a text file, making each game different.
-
-This project was developed as part of a learning / university project to practice Java fundamentals, file handling, and clean program structure.
+---
 
 ## Features
-Terminal-based Wordle gameplay
 
-Random solution word loaded from a .txt file
+### Gameplay
 
-Correct Wordle letter validation (handles duplicate letters correctly)
+- 5-letter English words
+- Correct Wordle feedback:
+    - 🟩 Green – correct letter in the correct position
+    - 🟨 Yellow – correct letter in the wrong position
+    - ⬜ Gray – letter not contained in the word
+- Correct handling of duplicate letters
+- Input validation (A–Z only, exactly 5 letters)
 
-Colored terminal output (ANSI escape codes)
+### Game Modes
 
-Input validation (only 5-letter words, A–Z)
+- **Daily Wordle**
+    - One word per game
+    - No time limit
+    - Standard Wordle gameplay
 
-Clean separation of responsibilities:
+- **Time Attack**
+    - 90-second countdown
+    - Guess as many words as possible before time runs out
+    - Score increases for each correctly guessed word
 
-Wordle → game logic
+### Highscore System
 
-WordProvider → word loading and randomness**
-## Visuals
-TBA
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- Persistent highscores using **SQLite**
+- Scores are saved automatically after each game
+- Highscores remain available across application restarts
+
+---
+
+## Tech Stack
+
+- Java (JDK 17 or newer)
+- JavaFX
+- Maven
+- SQLite (JDBC)
+
+---
+
+## Requirements
+
+- Java JDK 17 or newer
+- Maven (or Maven Wrapper included in the project)
+- No external database setup required
+
+---
+
+## Installation & Build
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+cd <project-folder>
+```
+
+Build the project:
+
+```bash
+./mvnw clean package
+```
+
+On Windows:
+
+```bash
+mvnw.cmd clean package
+```
+
+---
 
 ## Usage
-1. Start the program
 
-2. Enter a 5-letter word when prompted
+Run from IDE:
 
-3. After each guess, colored feedback is shown
+- Start `Main.java`
+- Alternatively: `GUI_Wordle.java`
 
-4. You win if you guess the word within 6 attempts
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Run the packaged JAR:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+# If you built the shaded (fat) JAR, run the "-shaded.jar" file:
+java -jar target/Wordle-*-shaded.jar
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Database (Highscores)
 
-## Authors and acknowledgment
-Author: Samuele Ancona
-Inspired by original NYTimes Wordle Game
+- Database type: SQLite
+- Database file: `mydb`
+- Created automatically on first application start
 
-## License
-For open source projects, say how it is licensed.
+The database stores highscores for:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- Daily Wordle
+- Time Attack
+
+No manual database setup is required.
+
+---
+
+## Project Structure
+
+- `Main` – application entry point
+- `GUI_Wordle` – JavaFX application
+- Controllers – UI logic
+- Game logic – Wordle rules and validation
+- `WordProvider` – word loading and randomness
+- Database – SQLite highscore persistence
+
+---
+
+## Authors and Acknowledgment
+
+Author: Samuele Ancona  
+Inspired by the original Wordle (New York Times)
+
+---
+
+## Project Status
+
+Final university project version.  
+Feature-complete.
